@@ -8,5 +8,20 @@ namespace sluice {
         std::string contents;
     };
 
-    [[nodiscard]] std::vector<Row> get_rows(std::string_view input);
+    struct SeparatedRow {
+        std::vector<std::string> cells;
+    };
+
+    struct Header {
+        std::string name;
+    };
+
+    struct CsvDocument {
+        std::vector<Header> headers;
+        std::vector<SeparatedRow> rows;
+    };
+
+    [[nodiscard]] std::vector<Row> get_rows(std::string_view raw_row);
+    [[nodiscard]] SeparatedRow separate_row(std::string_view row);
+    [[nodiscard]] CsvDocument parse(std::string_view input);
 } // namespace sluice

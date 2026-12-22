@@ -4,31 +4,95 @@
 
 #include "parser.hpp"
 
+#include <ranges>
+
 namespace sluice {
+    namespace {
+        void save_row(std::vector<Row>& rows, std::string& row) {
+            if (!row.empty() && row.back() == '\r') {
+                row.pop_back();
+            }
+            if (!row.empty()) {
+                rows.push_back(Row{ .contents = row });
+            }
+            row.clear();
+        }
+    } // namespace
 
     std::vector<Row> get_rows(std::string_view input) {
         std::vector<Row> rows;
+        std::string row;
+        bool is_quoted = false;
 
-        while (!input.empty()) {
-            auto end = input.find('\n');
-
-            if (end == std::string_view::npos) {
-                rows.push_back(Row{
-                    .contents = std::string(input)
-                });
-                break;
+        for (const char c : input) {
+            if (c == '"') {
+                is_quoted = !is_quoted;
             }
 
-            auto row = input.substr(0, end);
-            input.remove_prefix(end + 1);
-            if (row.empty()) {
-                continue;
+            if (c == '\n' && !is_quoted) {
+                save_row(rows, row);
+            } else {
+                row.push_back(c);
             }
-            rows.push_back(Row {
-                .contents = std::string(row)
-            });
         }
 
+        save_row(rows, row);
+
         return rows;
+    }
+
+    SeparatedRow separate_row(std::string_view raw_row) {
+        std::vector<std::string> cells;
+        auto row = SeparatedRow{
+            .cells = cells
+        };
+
+        std::string cell;
+        auto is_quoted = false;
+
+        for (std::size_t i = 0; i < raw_row.size(); ++i) {
+            const char c = raw_row[i];
+            const bool next_is_quote = i + 1 < raw_row.size() && raw_row[i + 1] == '"';
+
+            if (c == ',' && !is_quoted) {
+                row.cells.push_back(cell);
+                cell.clear();
+            }
+            else if (c == '"' && !is_quoted) {
+                is_quoted = true;
+            }
+            else if (c == '"' && is_quoted && next_is_quote) {
+                cell.push_back(c);
+                ++i;
+            }
+            else if (c == '"' && is_quoted) {
+                is_quoted = false;
+            }
+            else
+                cell.push_back(c);
+        }
+
+        if (!raw_row.empty()) row.cells.emplace_back(cell);
+
+        return row;
+    }
+    CsvDocument parse(std::string_view input) {
+        CsvDocument doc;
+
+        const auto rows = get_rows(input);
+        if (rows.empty()) {
+            return doc;
+        }
+
+        const auto header_row = separate_row(rows.front().contents);
+        for (const auto& cell : header_row.cells) {
+            doc.headers.push_back(Header{ .name = cell });
+        }
+
+        for (const auto& row : rows | std::ranges::views::drop(1)) {
+            doc.rows.push_back(separate_row(row.contents));
+        }
+
+        return doc;
     }
 } // namespace sluice
