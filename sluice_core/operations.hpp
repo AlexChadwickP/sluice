@@ -1,0 +1,10 @@
+//
+// Created by Alex Chadwick on 22/12/2026.
+//
+#pragma once
+#include "parser.hpp"
+
+namespace sluice {
+    CsvDocument take(const CsvDocument& doc, std::size_t count);
+    CsvDocument project(const CsvDocument& doc, std::vector<std::string> columns);
+}

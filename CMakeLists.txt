@@ -15,7 +15,9 @@ FetchContent_MakeAvailable(googletest)
 # Your real code, shared by the program and the tests
 add_library(sluice_core
         sluice_core/parser.cpp
-        sluice_core/parser.hpp)
+        sluice_core/parser.hpp
+        sluice_core/operations.cpp
+        sluice_core/operations.hpp)
 target_include_directories(sluice_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(sluice_core PRIVATE -Wall -Wextra)
 
@@ -26,7 +28,8 @@ target_link_libraries(sluice PRIVATE sluice_core)
 # The tests
 enable_testing()
 add_executable(sluice_tests
-        tests/parser_tests.cpp)
+        tests/parser_tests.cpp
+        tests/operations_tests.cpp)
 target_link_libraries(sluice_tests PRIVATE sluice_core GTest::gtest_main)
 
 include(GoogleTest)
