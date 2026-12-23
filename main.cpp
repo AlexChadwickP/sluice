@@ -1,5 +1,9 @@
 #include <fstream>
 #include <iostream>
+#include <filesystem>
+#include <iterator>
+#include <stdexcept>
+#include <string>
 
 #include "sluice_core/operations.hpp"
 #include "sluice_core/parser.hpp"
