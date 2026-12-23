@@ -80,3 +80,23 @@ TEST(Project, KeepsHeadersWhenThereAreNoRows) {
     EXPECT_TRUE(result.rows.empty());
 }
 //endregion
+
+//region WhereEquals tests
+TEST(WhereEquals, FiltersOnTextEquality) {
+    const auto result = sluice::where_equals(make_doc(), "Name", "Tesco");
+
+    ASSERT_EQ(result.rows.size(), 1);
+    ASSERT_EQ(result.rows[0].cells[1], "Tesco");
+}
+
+TEST(WhereEquals, ThrowsOnUnknownColumn) {
+    EXPECT_THROW(sluice::where_equals(make_doc(), "ThisColumnDoesNotExist", "N/A"), std::invalid_argument);
+}
+
+TEST(WhereEquals, NoMatchesReturnsHeaders) {
+    const auto result = sluice::where_equals(make_doc(), "Name", "Alcampo");
+
+    ASSERT_TRUE(result.headers.size() > 0);
+    ASSERT_TRUE(result.rows.empty());
+}
+//endregion
