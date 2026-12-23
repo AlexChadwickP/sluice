@@ -6,15 +6,16 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <map>
 #include <optional>
 #include <stdexcept>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace sluice {
     namespace {
-        std::optional<std::size_t> find_column_idx(const CsvDocument& doc, std::string_view name) {
+        std::optional<std::size_t> find_column_idx(const CsvDocument& doc,
+                                                   const std::string& name) {
             for (std::size_t i = 0; i < doc.headers.size(); ++i) {
                 if (doc.headers[i].name == name) {
                     return i;
@@ -23,9 +24,19 @@ namespace sluice {
 
             return std::nullopt;
         }
-    }
 
-    CsvDocument take(const CsvDocument &doc, std::size_t count) {
+        std::size_t require_column(const CsvDocument& doc, const std::string& name) {
+            const auto index = find_column_idx(doc, name);
+
+            if (!index) {
+                throw std::invalid_argument("Unknown column: " + name);
+            }
+
+            return *index;
+        }
+    }  // namespace
+
+    CsvDocument take(const CsvDocument& doc, std::size_t count) {
         CsvDocument res_doc;
 
         res_doc.headers = doc.headers;
@@ -39,18 +50,13 @@ namespace sluice {
         return res_doc;
     }
 
-    CsvDocument project(const CsvDocument &doc, std::vector<std::string> columns) {
+    CsvDocument project(const CsvDocument& doc, const std::vector<std::string>& columns) {
         std::vector<std::size_t> column_indexes;
 
         for (const auto& column : columns) {
-            auto idx = find_column_idx(doc, column);
-            if (idx.has_value()) {
-                column_indexes.push_back(idx.value());
-            }
+            auto idx = require_column(doc, column);
 
-            if (!idx) {
-                throw std::invalid_argument("Unknown column: " + column);
-            }
+            column_indexes.push_back(idx);
         }
 
         CsvDocument result;
@@ -69,36 +75,50 @@ namespace sluice {
 
         return result;
     }
-    CsvDocument where_equals(const CsvDocument& doc, const std::string& column_name, const std::string& value) {
-        const auto column_index = find_column_idx(doc, column_name);
-        if (!column_index) {
-            throw std::invalid_argument("Unknown column: " + column_name);
-        }
+    CsvDocument where_equals(const CsvDocument& doc, const std::string& column_name,
+                             const std::string& value) {
+        const auto column_index = require_column(doc, column_name);
 
         CsvDocument result;
         result.headers = doc.headers;
 
         for (const auto& row : doc.rows) {
-            if (row.cells[*column_index] == value) {
+            if (row.cells[column_index] == value) {
                 result.rows.push_back(row);
             }
         }
 
         return result;
     }
-    CsvDocument count(const CsvDocument &doc) {
+    CsvDocument count(const CsvDocument& doc) {
         CsvDocument result;
 
-        result.headers.push_back(Header{
-            .name = "Count"
-        });
+        result.headers.push_back(Header{.name = "Count"});
 
-        result.rows.push_back(SeparatedRow{
-            .cells = {
-                std::to_string(doc.rows.size())
-            }
-        });
+        result.rows.push_back(SeparatedRow{.cells = {std::to_string(doc.rows.size())}});
 
         return result;
     }
-} // namespace sluice
+    CsvDocument count_by(const CsvDocument& doc, const std::string& column) {
+        std::map<std::string, std::size_t> counts;
+        const auto column_index = require_column(doc, column);
+
+        for (const auto& [cells] : doc.rows) {
+            counts[cells[column_index]]++;
+        }
+
+        CsvDocument result;
+        result.headers.push_back(Header{.name = column});
+        result.headers.push_back(Header{.name = "Count"});
+
+        for (const auto& [value, count] : counts) {
+            SeparatedRow new_row;
+            new_row.cells.push_back(value);
+            new_row.cells.push_back(std::to_string(count));
+
+            result.rows.push_back(new_row);
+        }
+
+        return result;
+    }
+}  // namespace sluice

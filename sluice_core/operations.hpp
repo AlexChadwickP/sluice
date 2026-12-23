@@ -6,7 +6,8 @@
 
 namespace sluice {
     CsvDocument take(const CsvDocument& doc, std::size_t count);
-    CsvDocument project(const CsvDocument& doc, std::vector<std::string> columns);
+    CsvDocument project(const CsvDocument& doc, const std::vector<std::string>& columns);
     CsvDocument where_equals(const CsvDocument& doc, const std::string& column_name, const std::string& value);
     CsvDocument count(const CsvDocument& doc);
+    CsvDocument count_by(const CsvDocument& doc, const std::string& column);
 }
