@@ -115,3 +115,10 @@ TEST(Count, ReturnsDocumentWithCorrectCount) {
     ASSERT_EQ(result.rows.size(), 1);
     ASSERT_EQ(result.rows[0].cells[0], "2");
 }
+
+TEST(Count, NoRowsReturnsOneRow) {
+    const auto result = sluice::count(sluice::where_equals(make_doc(), "Name", "Alcampo"));
+
+    ASSERT_EQ(result.rows.size(), 1);
+    ASSERT_EQ(result.rows[0].cells[0], "0");
+}
