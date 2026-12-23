@@ -166,3 +166,113 @@ TEST(CountBy, ThrowsOnUnknownColumn) {
     EXPECT_THROW(sluice::count_by(make_category_doc(), "Nope"), std::invalid_argument);
 }
 //endregion
+
+//region Sum tests
+namespace {
+    sluice::CsvDocument make_amount_doc(const std::vector<std::string>& amounts) {
+        sluice::CsvDocument doc;
+        doc.headers = {{.name = "Name"}, {.name = "Amount"}};
+        for (const auto& amount : amounts) {
+            doc.rows.push_back({.cells = {"Shop", amount}});
+        }
+        return doc;
+    }
+} // namespace
+
+TEST(Sum, AddsUpPositiveAndNegativeNumbers) {
+    const auto result = sluice::sum(make_amount_doc({"100", "-22.25", "-0.50"}), "Amount");
+
+    ASSERT_EQ(result.headers.size(), 1);
+    EXPECT_EQ(result.headers[0].name, "Sum");
+    ASSERT_EQ(result.rows.size(), 1);
+    EXPECT_EQ(result.rows[0].cells, (Cells{"77.25"}));
+}
+
+TEST(Sum, RoundsToTwoDecimalPlaces) {
+    const auto result = sluice::sum(make_amount_doc({"0.1", "0.2"}), "Amount");
+
+    ASSERT_EQ(result.rows.size(), 1);
+    EXPECT_EQ(result.rows[0].cells, (Cells{"0.30"}));
+}
+
+TEST(Sum, SkipsEmptyCells) {
+    const auto result = sluice::sum(make_amount_doc({"10", "", "5"}), "Amount");
+
+    ASSERT_EQ(result.rows.size(), 1);
+    EXPECT_EQ(result.rows[0].cells, (Cells{"15.00"}));
+}
+
+TEST(Sum, IsZeroWhenThereAreNoRows) {
+    const auto result = sluice::sum(make_amount_doc({}), "Amount");
+
+    ASSERT_EQ(result.rows.size(), 1);
+    EXPECT_EQ(result.rows[0].cells, (Cells{"0.00"}));
+}
+
+TEST(Sum, ThrowsWhenACellIsNotANumber) {
+    EXPECT_THROW(sluice::sum(make_amount_doc({"10", "abc"}), "Amount"), std::runtime_error);
+}
+
+TEST(Sum, ThrowsOnUnknownColumn) {
+    EXPECT_THROW(sluice::sum(make_amount_doc({"10"}), "Nope"), std::invalid_argument);
+}
+//endregion
+
+//region WhereNumber tests
+namespace {
+    Cells amounts_where(sluice::Comparison comparison, double value) {
+        const auto doc = make_amount_doc({"-100", "-50", "", "9", "20"});
+        const auto result = sluice::where_number(doc, "Amount", comparison, value);
+
+        Cells amounts;
+        for (const auto& row : result.rows) {
+            amounts.push_back(row.cells[1]);
+        }
+        return amounts;
+    }
+} // namespace
+
+TEST(WhereNumber, LessLeavesOutTheExactValue) {
+    EXPECT_EQ(amounts_where(sluice::Comparison::Less, -50), (Cells{"-100"}));
+}
+
+TEST(WhereNumber, LessOrEqualKeepsTheExactValue) {
+    EXPECT_EQ(amounts_where(sluice::Comparison::LessOrEqual, -50), (Cells{"-100", "-50"}));
+}
+
+TEST(WhereNumber, GreaterComparesAsNumbersNotText) {
+    EXPECT_EQ(amounts_where(sluice::Comparison::Greater, 9), (Cells{"20"}));
+}
+
+TEST(WhereNumber, GreaterOrEqualKeepsTheExactValue) {
+    EXPECT_EQ(amounts_where(sluice::Comparison::GreaterOrEqual, 9), (Cells{"9", "20"}));
+}
+
+TEST(WhereNumber, SkipsEmptyCells) {
+    EXPECT_EQ(amounts_where(sluice::Comparison::Greater, -1000),
+              (Cells{"-100", "-50", "9", "20"}));
+}
+
+TEST(WhereNumber, KeepsHeadersAndWholeRows) {
+    const auto result = sluice::where_number(make_amount_doc({"5", "50"}), "Amount",
+                                             sluice::Comparison::Greater, 10);
+
+    ASSERT_EQ(result.headers.size(), 2);
+    EXPECT_EQ(result.headers[0].name, "Name");
+    EXPECT_EQ(result.headers[1].name, "Amount");
+    ASSERT_EQ(result.rows.size(), 1);
+    EXPECT_EQ(result.rows[0].cells, (Cells{"Shop", "50"}));
+}
+
+TEST(WhereNumber, ThrowsWhenACellIsNotANumber) {
+    EXPECT_THROW(sluice::where_number(make_amount_doc({"10", "abc"}), "Amount",
+                                      sluice::Comparison::Less, 0),
+                 std::runtime_error);
+}
+
+TEST(WhereNumber, ThrowsOnUnknownColumn) {
+    EXPECT_THROW(sluice::where_number(make_amount_doc({"10"}), "Nope",
+                                      sluice::Comparison::Less, 0),
+                 std::invalid_argument);
+}
+//endregion

@@ -1,1 +1,1 @@
-Checks: '-*,misc-include-cleaner'
+Checks: '-*,misc-include-cleaner,performance-for-range-copy'
