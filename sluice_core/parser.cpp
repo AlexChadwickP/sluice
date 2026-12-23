@@ -89,8 +89,13 @@ namespace sluice {
             doc.headers.push_back(Header{ .name = cell });
         }
 
-        for (const auto& row : rows | std::ranges::views::drop(1)) {
-            doc.rows.push_back(separate_row(row.contents));
+        for (const auto& [contents] : rows | std::ranges::views::drop(1)) {
+            const auto new_row = separate_row(contents);
+
+            if (new_row.cells.size() != header_row.cells.size()) {
+                throw std::runtime_error("Encountered row with unexpected number of cells (expected " + std::to_string(header_row.cells.size()) + " cells)");
+            }
+            doc.rows.push_back(new_row);
         }
 
         return doc;

@@ -17,6 +17,18 @@ namespace {
                 },
             };
     }
+
+    sluice::CsvDocument make_category_doc() {
+        return sluice::CsvDocument{
+            .headers = {{.name = "Name"}, {.name = "Category"}},
+            .rows = {
+                    {.cells = {"Tesco", "Groceries"}},
+                    {.cells = {"Octopus", "Bills"}},
+                    {.cells = {"Lidl", "Groceries"}},
+                    {.cells = {"Mystery", ""}},
+                },
+            };
+    }
 }
 
 //region Take tests
@@ -122,3 +134,35 @@ TEST(Count, NoRowsReturnsOneRow) {
     ASSERT_EQ(result.rows.size(), 1);
     ASSERT_EQ(result.rows[0].cells[0], "0");
 }
+//endregion
+
+//region Count By tests
+TEST(CountBy, CountsRowsPerValueInAlphabeticalOrder) {
+    const auto result = sluice::count_by(make_category_doc(), "Category");
+
+    ASSERT_EQ(result.headers.size(), 2);
+    EXPECT_EQ(result.headers[0].name, "Category");
+    EXPECT_EQ(result.headers[1].name, "Count");
+
+    ASSERT_EQ(result.rows.size(), 3);
+    EXPECT_EQ(result.rows[0].cells, (Cells{"", "1"}));
+    EXPECT_EQ(result.rows[1].cells, (Cells{"Bills", "1"}));
+    EXPECT_EQ(result.rows[2].cells, (Cells{"Groceries", "2"}));
+}
+
+TEST(CountBy, KeepsHeadersWhenThereAreNoRows) {
+    auto doc = make_category_doc();
+    doc.rows.clear();
+
+    const auto result = sluice::count_by(doc, "Category");
+
+    ASSERT_EQ(result.headers.size(), 2);
+    EXPECT_EQ(result.headers[0].name, "Category");
+    EXPECT_EQ(result.headers[1].name, "Count");
+    EXPECT_TRUE(result.rows.empty());
+}
+
+TEST(CountBy, ThrowsOnUnknownColumn) {
+    EXPECT_THROW(sluice::count_by(make_category_doc(), "Nope"), std::invalid_argument);
+}
+//endregion
