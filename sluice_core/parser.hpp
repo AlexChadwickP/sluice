@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 
 namespace sluice {
     struct Row {
@@ -24,4 +25,6 @@ namespace sluice {
     [[nodiscard]] std::vector<Row> get_rows(std::string_view raw_row);
     [[nodiscard]] SeparatedRow separate_row(std::string_view row);
     [[nodiscard]] CsvDocument parse(std::string_view input);
+
+    [[nodiscard]] std::optional<double> parse_number(const std::string& text);
 } // namespace sluice
