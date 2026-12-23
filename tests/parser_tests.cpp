@@ -107,3 +107,13 @@ TEST(CsvDocument, KeepsLineBreakInsideQuotes) {
     EXPECT_EQ(doc.rows[0].cells[1], "5");
 }
 //endregion
+
+//region Parse number tests
+TEST(ParseNumber, OnlyAcceptsWholeNumbersAsText) {
+    EXPECT_EQ(sluice::parse_number("-22.25"), -22.25);
+    EXPECT_EQ(sluice::parse_number("050"), 50.0);
+    EXPECT_EQ(sluice::parse_number(""), std::nullopt);
+    EXPECT_EQ(sluice::parse_number("abc"), std::nullopt);
+    EXPECT_EQ(sluice::parse_number("12abc"), std::nullopt);
+}
+//endregion

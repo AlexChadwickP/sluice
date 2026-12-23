@@ -100,4 +100,20 @@ namespace sluice {
 
         return doc;
     }
+    std::optional<double> parse_number(const std::string& text) {
+        try {
+            std::size_t used = 0;
+            const double number = std::stod(text, &used);
+
+            if (used < text.size()) {
+                return std::nullopt;
+            }
+
+            return number;
+        } catch (const std::invalid_argument&) {
+            return std::nullopt;
+        } catch (const std::out_of_range&) {
+            return std::nullopt;
+        }
+    }
 } // namespace sluice
