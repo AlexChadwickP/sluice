@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <format>
 #include <map>
 #include <optional>
 #include <stdexcept>
@@ -34,6 +35,16 @@ namespace sluice {
 
             return *index;
         }
+
+        bool compare(double left, Comparison comparison, double right) {
+            switch (comparison) {
+                case Comparison::Greater: return left > right;
+                case Comparison::GreaterOrEqual: return left >= right;
+                case Comparison::Less: return left < right;
+                case Comparison::LessOrEqual: return left <= right;
+            }
+            throw std::invalid_argument("Unknown comparison");
+        }
     }  // namespace
 
     CsvDocument take(const CsvDocument& doc, std::size_t count) {
@@ -49,7 +60,6 @@ namespace sluice {
 
         return res_doc;
     }
-
     CsvDocument project(const CsvDocument& doc, const std::vector<std::string>& columns) {
         std::vector<std::size_t> column_indexes;
 
@@ -117,6 +127,56 @@ namespace sluice {
             new_row.cells.push_back(std::to_string(count));
 
             result.rows.push_back(new_row);
+        }
+
+        return result;
+    }
+    CsvDocument sum(const CsvDocument& doc, const std::string& column) {
+        auto column_index = require_column(doc, column);
+        CsvDocument result;
+        result.headers.push_back(Header{.name = "Sum"});
+        double sum = 0;
+
+        for (const auto& row : doc.rows) {
+            const auto& row_val = row.cells[column_index];
+            if (row_val.empty()) {
+                continue;
+            }
+
+            auto val = sluice::parse_number(row_val);
+            if (!val) {
+                throw std::runtime_error("Not a number: " + row_val);
+            }
+
+            sum += *val;
+        }
+
+        auto row = SeparatedRow{};
+        row.cells.push_back(std::format("{:.2f}", sum));
+        result.rows.push_back(row);
+
+        return result;
+    }
+    CsvDocument where_number(const CsvDocument& doc, const std::string& column,
+                             Comparison comparison, double value) {
+        CsvDocument result;
+        result.headers = doc.headers;
+
+        const auto column_index = require_column(doc, column);
+
+        for (const auto& row : doc.rows) {
+            if (row.cells[column_index].empty()) {
+                continue;
+            }
+
+            auto val = sluice::parse_number(row.cells[column_index]);
+            if (!val) {
+                throw std::runtime_error("Not a number: " + row.cells[column_index]);
+            }
+
+            if (compare(*val, comparison, value)) {
+                result.rows.push_back(row);
+            }
         }
 
         return result;
