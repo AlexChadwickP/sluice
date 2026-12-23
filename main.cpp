@@ -19,7 +19,7 @@ int main() {
     const auto text = read_file("test_files/simple_statement.csv");
     const auto doc = sluice::parse(text);
 
-    const auto res = project(take(doc, 10), {"merchant", "amount"});
+    const auto res = sluice::project(sluice::take(doc, 10), {"merchant", "amount"});
 
     return 0;
 }
