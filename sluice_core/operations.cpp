@@ -86,4 +86,19 @@ namespace sluice {
 
         return result;
     }
+    CsvDocument count(const CsvDocument &doc) {
+        CsvDocument result;
+
+        result.headers.push_back(Header{
+            .name = "Count"
+        });
+
+        result.rows.push_back(SeparatedRow{
+            .cells = {
+                std::to_string(doc.rows.size())
+            }
+        });
+
+        return result;
+    }
 } // namespace sluice

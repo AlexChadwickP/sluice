@@ -100,3 +100,18 @@ TEST(WhereEquals, NoMatchesReturnsHeaders) {
     ASSERT_TRUE(result.rows.empty());
 }
 //endregion
+
+//region Count tests
+TEST(Count, ReturnsDocumentWithHeader) {
+    const auto result = sluice::count(make_doc());
+
+    ASSERT_EQ(result.headers.size(), 1);
+    ASSERT_EQ(result.headers[0].name, "Count");
+}
+
+TEST(Count, ReturnsDocumentWithCorrectCount) {
+    const auto result = sluice::count(make_doc());
+
+    ASSERT_EQ(result.rows.size(), 1);
+    ASSERT_EQ(result.rows[0].cells[0], "2");
+}
