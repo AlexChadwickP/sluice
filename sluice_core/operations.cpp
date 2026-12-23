@@ -3,6 +3,15 @@
 //
 
 #include "operations.hpp"
+
+#include <algorithm>
+#include <cstddef>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+
 namespace sluice {
     namespace {
         std::optional<std::size_t> find_column_idx(const CsvDocument& doc, std::string_view name) {
