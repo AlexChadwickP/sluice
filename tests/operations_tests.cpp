@@ -96,7 +96,7 @@ TEST(WhereEquals, ThrowsOnUnknownColumn) {
 TEST(WhereEquals, NoMatchesReturnsHeaders) {
     const auto result = sluice::where_equals(make_doc(), "Name", "Alcampo");
 
-    ASSERT_TRUE(result.headers.size() > 0);
+    ASSERT_TRUE(!result.headers.empty());
     ASSERT_TRUE(result.rows.empty());
 }
 //endregion

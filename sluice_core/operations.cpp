@@ -60,25 +60,17 @@ namespace sluice {
 
         return result;
     }
-    CsvDocument where_equals(const CsvDocument &doc, std::string column_name, std::string value) {
-        std::size_t column_index = -1;
-
-        for (std::size_t idx = 0; idx < doc.headers.size(); ++idx) {
-            if (doc.headers[idx].name == column_name) {
-                column_index = idx;
-                break;
-            }
-        }
-        CsvDocument result;
-
-        result.headers = doc.headers;
-
-        if (column_index == static_cast<std::size_t>(-1)) {
+    CsvDocument where_equals(const CsvDocument& doc, const std::string& column_name, const std::string& value) {
+        const auto column_index = find_column_idx(doc, column_name);
+        if (!column_index) {
             throw std::invalid_argument("Unknown column: " + column_name);
         }
 
+        CsvDocument result;
+        result.headers = doc.headers;
+
         for (const auto& row : doc.rows) {
-            if (row.cells[column_index] == value) {
+            if (row.cells[*column_index] == value) {
                 result.rows.push_back(row);
             }
         }
