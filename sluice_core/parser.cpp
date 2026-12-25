@@ -76,8 +76,8 @@ namespace sluice {
 
         return row;
     }
-    CsvDocument parse(std::string_view input) {
-        CsvDocument doc;
+    Table parse(std::string_view input) {
+        Table doc;
 
         const auto rows = get_rows(input);
         if (rows.empty()) {

@@ -8,8 +8,8 @@
 namespace {
     using Cells = std::vector<std::string>;
 
-    sluice::CsvDocument make_doc() {
-        return sluice::CsvDocument{
+    sluice::Table make_doc() {
+        return sluice::Table{
             .headers = {{.name = "Date"}, {.name = "Name"}, {.name = "Amount"}},
             .rows = {
                     {.cells = {"2026-01-01", "Tesco", "-10.00"}},
@@ -18,8 +18,8 @@ namespace {
             };
     }
 
-    sluice::CsvDocument make_category_doc() {
-        return sluice::CsvDocument{
+    sluice::Table make_category_doc() {
+        return sluice::Table{
             .headers = {{.name = "Name"}, {.name = "Category"}},
             .rows = {
                     {.cells = {"Tesco", "Groceries"}},
@@ -169,8 +169,8 @@ TEST(CountBy, ThrowsOnUnknownColumn) {
 
 //region Sum tests
 namespace {
-    sluice::CsvDocument make_amount_doc(const std::vector<std::string>& amounts) {
-        sluice::CsvDocument doc;
+    sluice::Table make_amount_doc(const std::vector<std::string>& amounts) {
+        sluice::Table doc;
         doc.headers = {{.name = "Name"}, {.name = "Amount"}};
         for (const auto& amount : amounts) {
             doc.rows.push_back({.cells = {"Shop", amount}});

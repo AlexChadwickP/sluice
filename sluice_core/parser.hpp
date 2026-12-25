@@ -17,14 +17,14 @@ namespace sluice {
         std::string name;
     };
 
-    struct CsvDocument {
+    struct Table {
         std::vector<Header> headers;
         std::vector<SeparatedRow> rows;
     };
 
     [[nodiscard]] std::vector<Row> get_rows(std::string_view raw_row);
     [[nodiscard]] SeparatedRow separate_row(std::string_view row);
-    [[nodiscard]] CsvDocument parse(std::string_view input);
+    [[nodiscard]] Table parse(std::string_view input);
 
     [[nodiscard]] std::optional<double> parse_number(const std::string& text);
 } // namespace sluice

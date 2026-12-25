@@ -5,6 +5,7 @@
 #include "tokenizer.hpp"
 
 #include <string_view>
+#include <stdexcept>
 
 namespace sluice {
     namespace {
