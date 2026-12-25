@@ -15,7 +15,7 @@
 
 namespace sluice {
     namespace {
-        std::optional<std::size_t> find_column_idx(const CsvDocument& doc,
+        std::optional<std::size_t> find_column_idx(const Table& doc,
                                                    const std::string& name) {
             for (std::size_t i = 0; i < doc.headers.size(); ++i) {
                 if (doc.headers[i].name == name) {
@@ -26,7 +26,7 @@ namespace sluice {
             return std::nullopt;
         }
 
-        std::size_t require_column(const CsvDocument& doc, const std::string& name) {
+        std::size_t require_column(const Table& doc, const std::string& name) {
             const auto index = find_column_idx(doc, name);
 
             if (!index) {
@@ -47,8 +47,8 @@ namespace sluice {
         }
     }  // namespace
 
-    CsvDocument take(const CsvDocument& doc, std::size_t count) {
-        CsvDocument res_doc;
+    Table take(const Table& doc, std::size_t count) {
+        Table res_doc;
 
         res_doc.headers = doc.headers;
 
@@ -60,7 +60,7 @@ namespace sluice {
 
         return res_doc;
     }
-    CsvDocument project(const CsvDocument& doc, const std::vector<std::string>& columns) {
+    Table project(const Table& doc, const std::vector<std::string>& columns) {
         std::vector<std::size_t> column_indexes;
 
         for (const auto& column : columns) {
@@ -69,7 +69,7 @@ namespace sluice {
             column_indexes.push_back(idx);
         }
 
-        CsvDocument result;
+        Table result;
 
         for (const auto idx : column_indexes) {
             result.headers.push_back(doc.headers[idx]);
@@ -85,11 +85,11 @@ namespace sluice {
 
         return result;
     }
-    CsvDocument where_equals(const CsvDocument& doc, const std::string& column_name,
+    Table where_equals(const Table& doc, const std::string& column_name,
                              const std::string& value) {
         const auto column_index = require_column(doc, column_name);
 
-        CsvDocument result;
+        Table result;
         result.headers = doc.headers;
 
         for (const auto& row : doc.rows) {
@@ -100,8 +100,8 @@ namespace sluice {
 
         return result;
     }
-    CsvDocument count(const CsvDocument& doc) {
-        CsvDocument result;
+    Table count(const Table& doc) {
+        Table result;
 
         result.headers.push_back(Header{.name = "Count"});
 
@@ -109,7 +109,7 @@ namespace sluice {
 
         return result;
     }
-    CsvDocument count_by(const CsvDocument& doc, const std::string& column) {
+    Table count_by(const Table& doc, const std::string& column) {
         std::map<std::string, std::size_t> counts;
         const auto column_index = require_column(doc, column);
 
@@ -117,7 +117,7 @@ namespace sluice {
             counts[cells[column_index]]++;
         }
 
-        CsvDocument result;
+        Table result;
         result.headers.push_back(Header{.name = column});
         result.headers.push_back(Header{.name = "Count"});
 
@@ -131,9 +131,9 @@ namespace sluice {
 
         return result;
     }
-    CsvDocument sum(const CsvDocument& doc, const std::string& column) {
+    Table sum(const Table& doc, const std::string& column) {
         auto column_index = require_column(doc, column);
-        CsvDocument result;
+        Table result;
         result.headers.push_back(Header{.name = "Sum"});
         double sum = 0;
 
@@ -157,9 +157,9 @@ namespace sluice {
 
         return result;
     }
-    CsvDocument where_number(const CsvDocument& doc, const std::string& column,
+    Table where_number(const Table& doc, const std::string& column,
                              Comparison comparison, double value) {
-        CsvDocument result;
+        Table result;
         result.headers = doc.headers;
 
         const auto column_index = require_column(doc, column);

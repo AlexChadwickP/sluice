@@ -7,11 +7,11 @@
 namespace sluice {
     enum class Comparison { Less, LessOrEqual, Greater, GreaterOrEqual };
 
-    CsvDocument take(const CsvDocument& doc, std::size_t count);
-    CsvDocument project(const CsvDocument& doc, const std::vector<std::string>& columns);
-    CsvDocument where_equals(const CsvDocument& doc, const std::string& column_name, const std::string& value);
-    CsvDocument count(const CsvDocument& doc);
-    CsvDocument count_by(const CsvDocument& doc, const std::string& column);
-    CsvDocument sum(const CsvDocument& doc, const std::string& column);
-    CsvDocument where_number(const CsvDocument& doc, const std::string& column, Comparison comparison, double value);
+    Table take(const Table& doc, std::size_t count);
+    Table project(const Table& doc, const std::vector<std::string>& columns);
+    Table where_equals(const Table& doc, const std::string& column_name, const std::string& value);
+    Table count(const Table& doc);
+    Table count_by(const Table& doc, const std::string& column);
+    Table sum(const Table& doc, const std::string& column);
+    Table where_number(const Table& doc, const std::string& column, Comparison comparison, double value);
 }
